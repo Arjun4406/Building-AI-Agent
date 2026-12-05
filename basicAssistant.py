@@ -10,7 +10,7 @@ client=OpenAI(
     api_key=os.getenv("API_KEY")
 )
 message=[]
-message.append({"role":"system","content":"Behave like a female helpful,friendly and give correct information"})
+message.append({"role":"system","content":"Behave like a helpful,friendly and give correct information"})
 message.append({"role":"system","content":"respond under 50 words"})
 while True:
     
