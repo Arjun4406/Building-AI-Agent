@@ -20,14 +20,20 @@ while True:
         break
     message.append({"role":"user", "content":user_input})
 
-    response=client.chat.completions.create(
-        model=os.getenv("MODEL"),
-        messages=message,
-        tools=TOOL
-    )
-    ans=response.choices[0].message
-    if ans.tool_calls :
+    
+    while True :
+        response=client.chat.completions.create(
+                model=os.getenv("MODEL"),
+                messages=message,
+                tools=TOOL
+            )
+        
+        ans=response.choices[0].message
+
+        if not ans.tool_calls:
+            break
         message.append(ans)
+
         for tool_calls in ans.tool_calls:
             func_name =tool_calls.function.name
             func_args =json.loads(tool_calls.function.arguments) # string to dict
@@ -37,15 +43,7 @@ while True:
             result=fun(**func_args)# result me string aayegi
 
             message.append({"role":"tool","tool_call_id":tool_calls.id,"content":str(result)})
-            
-        response=client.chat.completions.create(
-            model=os.getenv("MODEL"),
-            messages=message,
-        )
-
-        ans=response.choices[0].message
-
-
+       
 
 
     message.append({"role":"assistant", "content":ans.content})
