@@ -20,8 +20,8 @@ while True:
         break
     message.append({"role":"user", "content":user_input})
 
-    
-    while True :
+    max_steps=10
+    for step in range(max_steps) :
         response=client.chat.completions.create(
                 model=os.getenv("MODEL"),
                 messages=message,
@@ -33,17 +33,29 @@ while True:
         if not ans.tool_calls:
             break
         message.append(ans)
-
+        
         for tool_calls in ans.tool_calls:
             func_name =tool_calls.function.name
-            func_args =json.loads(tool_calls.function.arguments) # string to dict
+            func_args={}
+            try:
+                func_args =json.loads(tool_calls.function.arguments) # string to dict
 
-            fun=fn_name_to_fn[func_name]
+                fun=fn_name_to_fn[func_name]
 
-            result=fun(**func_args)# result me string aayegi
+                result=fun(**func_args)# result me string aayegi
+
+            except Exception as e:
+
+                result= f"error while running {func_name}:{e}"
 
             message.append({"role":"tool","tool_call_id":tool_calls.id,"content":str(result)})
        
+    else:
+        # if step limit exceeds
+        fallback="Sorry I couldn't finish the answer within the step limit"
+        message.append({"role":"assistant", "content":fallback})
+        print("assistant:"+fallback)
+        continue
 
 
     message.append({"role":"assistant", "content":ans.content})
