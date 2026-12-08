@@ -7,12 +7,12 @@ import json
 from utilities.utilities import log
 # tool excecution
 
-def run_tool(tool_calls):
-            func_name =tool_calls.function.name
+def run_tool(tool_call):
+            func_name =tool_call.function.name
             func_args={}
             
             try:
-                func_args =json.loads(tool_calls.function.arguments) # string to dict
+                func_args =json.loads(tool_call.function.arguments) # string to dict
                 log(f"{func_name}({func_args})")
                 fun=fn_name_to_fn[func_name]
 
