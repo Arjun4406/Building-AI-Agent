@@ -5,6 +5,7 @@ import operator
 import math
 import json
 from utilities.utilities import log
+from rag import search
 # tool excecution
 
 def run_tool(tool_call):
@@ -148,6 +149,7 @@ TOOL=[
             }
         }
     },
+
     # for get_user_city
     {
         "type":"function",
@@ -160,6 +162,31 @@ TOOL=[
             }
         }
     },
+    # for searching top chunk in the knowledge base
+    {
+        "type":"function",
+        "function":{
+            "name":"search_chunks",
+            "description":"This tool searches the knowledge base of the conmapty internal data such as :leave policies,rca, hr, medical policies, hiring process"
+                          " use it only when the question is abou company policies or document"
+                          "return the most relevant result for the question",
+            "parameters":{
+                "type":"object",
+                "properties":{
+                    "query":{
+                        "type":"string",
+                        "description":"The usera question,rewritten as a short,self contain query"
+                    },
+                    "top_match":{
+                        "type":"integer",
+                        "description":"The number of top matches to return"
+                    }
+                },
+                "required":["query"]
+            }
+        }
+    },
+           
     # for get_city_weather
     {
         "type":"function",
@@ -178,13 +205,42 @@ TOOL=[
             }
         }
     }
-
 ]
 
 #function name to function: to get the function by its name only
+def search_chunks(query, top_match=2):
+
+    log(f"searching for {query}")
+
+    r=search(query,top_match)
+
+    if not r:
+        log("No matching chunks found")
+        return ""
+
+    
+    blocks=[]
+
+    for i in r:
+        chunk_source=i["source"]
+        chunk_id=i["chunk_id"]
+        text=i["content"]
+        score=i["score"]
+
+        log(f"score={score}, chunk id={chunk_id}, source={chunk_source}")
+
+        header=f"[{chunk_source} #{chunk_id}]"
+        block=f"{header}\n{text}"
+
+        blocks.append(block)
+
+    return "\n\n".join(blocks)        
+
+    
 
 fn_name_to_fn={
     "getTime":getTime,
     "get_city_weather":get_city_weather,
     "get_user_city":get_user_city,
+    "search_chunks":search_chunks
 }

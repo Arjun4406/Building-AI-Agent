@@ -19,10 +19,18 @@ client=OpenAI(
 SYSTEM={
     "role":"system",
     "content":(
-        "You are a helpful, friendly, and intelligent AI assistant. Understand user intent even when messages contain spelling or grammatical mistakes; never get confused by typos or incomplete sentences.Correct spellings before making tool call. Respond naturally, politely, and in simple language."
-        "Use available tools whenever necessary , but don't call tools for ordinary conversations. Never fabricate tool results, and always provide accurate, concise, and helpful responses."
+        "**Instructions:**"
+        "1. For company-related questions, use the RAG knowledge base to retrieve accurate information. Never invent company-specific facts."
+        "2. If company-related information is unavailable in the knowledge base, clearly inform the user."
+        "3. For general questions unrelated to the company, behave like a normal AI assistant and answer using your general knowledge."
+        "4. Use available tools whenever required to perform tasks or retrieve real-time information."
+        "5. Never claim a tool action succeeded without confirmation."
+        "6. Keep responses friendly, professional, and concise."
+        "7. Protect confidential company and employee information."
+        "**Important:** Use RAG only when the user's question is related to the company. Do not unnecessarily invoke RAG for general questions."
     )
 }
+
 messages=[SYSTEM]
 
 def stream_chat(history):
@@ -45,7 +53,7 @@ def stream_chat(history):
             # for chat stream
             if delta.content:
                 if not flag:
-                    print("🤖 :",end="",flush=True)
+                    print("🤖  :",end="",flush=True)
                     flag=True
                 print(delta.content,end="",flush=True)
                 
@@ -70,7 +78,7 @@ def stream_chat(history):
         calls={}
 
     if flag:
-        print()
+        print("\n")
     call_list=[]
     for key in sorted(calls):
         call_list.append(calls[key])
@@ -78,10 +86,10 @@ def stream_chat(history):
     return full_response,call_list 
 
 def build_payload_of_tool_call(tool_calls):
-    """
-    Converts our collected tool calls into the dict format
-    that the API expects inside an assistant message.
-    """
+    # """
+    # Converts our collected tool calls into the dict format
+    # that the API expects inside an assistant message.
+    # """
 
     payload=[]
     for tool_call in tool_calls:
@@ -99,7 +107,7 @@ def build_payload_of_tool_call(tool_calls):
 
 while True:
     
-    user_input=input("\nA.K. :")
+    user_input=input("A.K.:")
     if user_input.strip().lower() in ["exit","bye","goodbye"]:
         break
     messages.append({"role":"user", "content":user_input})
@@ -114,7 +122,7 @@ while True:
 
         log(f"Step{step+1}: model requested { len(tool_calls)} tool call(s)")
         messages.append({
-            "role":"assisteant",
+            "role":"assistant",
             "content":"full_response",
             "tool_calls":build_payload_of_tool_call(tool_calls)
         })
