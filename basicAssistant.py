@@ -3,6 +3,7 @@ import os
 from types import SimpleNamespace
 from dotenv import load_dotenv
 from openai import OpenAI
+from memory import load_chat, list_chat,save_chat
 
 
 from tools import TOOL, run_tool
@@ -104,12 +105,80 @@ def build_payload_of_tool_call(tool_calls):
         payload.append(tool_call_dict)
     return payload       
                             
+# before starting the chat ask the user to resume previous chat
+existing_chat=list_chat()
+chat_path=None
+
+if existing_chat:
+    last_chat=existing_chat[0]
+
+    answer=input(f"Do you want to continue the previous chat \"{last_chat["title"]}\"?(y/n):")
+    answer=answer.strip().lower()
+    if answer=="y":
+        data=load_chat(last_chat["path"])
+        if data is not None:
+            messages.append([SYSTEM]+data["messages"])
+            chat_path =last_chat["path"]
+            print(last_chat["title"])
+            print(f"Resumed {last_chat["title"]}")
+
+def show_chats(chats):
+    chat_number=1
+    for chat in chats:
+        title=chat["title"],
+        count =chat["count"],
+        updated=chat["updated"]
+        print(f"{chat_number}.{title}...(Last Updated{updated})")
+        chat_number+=1
+
+
 
 while True:
     
     user_input=input("A.K.:")
-    if user_input.strip().lower() in ["exit","bye","goodbye"]:
+
+    command=user_input.strip().lower
+
+    if command in ["exit","bye","goodbye"]:
         break
+
+    if command =="/new":
+        messages=[SYSTEM],
+        chat_path=None ,
+        print("started new chat")
+        continue
+
+    if command=="/chats":
+        chat=list_chat()
+        if chat:
+            show_chats(chat)
+        else :
+            print("no previous chat found ")  
+        continue                      
+
+    if command=="/resume":
+        chats=list_chat()
+        if not chats:
+            print("No previous chat available")
+            continue
+        show_chats(chats)
+        choice=input("which chat you want to resume..?(Press Enter to cancel):")
+        if not choice:
+            continue
+        choice=choice.strip().lower()
+        if not choice.isdigit() or not(1<=int (choice)<=len(chats)):
+            print("Invalid Choice")
+            continue
+        piked_chat=chats[int(choice)-1]
+        data=load_chat(piked_chat["path"])
+        if data is None:
+            print("chat couldn't load")
+            
+        messages=[SYSTEM]+data['messages']
+        chat_path=piked_chat["path"]
+        print(f"Resumed :{piked_chat["title"]}")
+
+
     messages.append({"role":"user", "content":user_input})
     
 
@@ -136,11 +205,13 @@ while True:
         # if step limit exceeds
         fallback="Sorry I couldn't finish the answer within the step limit"
         messages.append({"role":"assistant", "content":fallback})
+        chat_path=save_chat(chat_path,messages[1:])
         print("assistant:"+fallback)
         continue
 
 
     messages.append({"role":"assistant", "content":full_response})
+    chat_path=save_chat(chat_path,messages[1:]) # excluding system prompt
     
      
     

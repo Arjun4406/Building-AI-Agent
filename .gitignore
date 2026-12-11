@@ -1,19 +1,18 @@
-
-# Virtual environment
+# Environment
+.env
 .venv/
 venv/
 
-# Environment variables and secrets
-.env
-.env.*
-
-# Python cache
+# Python
 __pycache__/
 *.pyc
 
-# IDE
-.vscode/
+# ChromaDB
+chromaDB/
+vector_store/
+*.sqlite3
 
-# OS files
-.DS_Store
-Thumbs.db
+# Logs
+*.log
+
+chat_history/

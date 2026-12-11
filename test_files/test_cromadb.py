@@ -71,11 +71,12 @@ for chunk in texts:
 
 
 
-chroma=chromadb.Client()
+chroma=chromadb.PersistentClient(path="./chromaDB")
+
 
 # make a collection and name it IntraMind
 
-IntraMind_Collection=chroma.create_collection(
+IntraMind_Collection=chroma.get_or_create_collection(#get_or_create_collection-> create a local db or fetch if already present
     name="IntraMind",
     configuration={
         "hnsw": {
@@ -85,7 +86,7 @@ IntraMind_Collection=chroma.create_collection(
 
 )
 
-IntraMind_Collection.add(
+IntraMind_Collection.upsert( #upsert--> automatically update and add new data in existing in case of chage in rag
     ids=ids,
     documents=texts,
     embeddings=embeddings
