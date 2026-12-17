@@ -8,9 +8,9 @@ import numpy as np
 
 load_dotenv()
 
-client =OpenAI(
-    base_url=os.getenv("BASE_URL"),
-    api_key=os.getenv("API_KEY")
+client =OpenAI( ## client for embedding model
+    base_url=os.getenv("BASE_URL2"),
+    api_key=os.getenv("API_KEY2")
 )
 
 EMBED_MODEL = os.getenv("EMBED_MODEL")
@@ -75,7 +75,7 @@ def cosine_similarity(A, B):
 
 def get_embedding(text):
     response=client.embeddings.create(
-        model="nomic-embed-text",
+        model=EMBED_MODEL,
         input=text
     )     
 
@@ -132,3 +132,6 @@ def search(query,top_match=3):
     result=sorted(result, key=lambda x: x["score"], reverse=True)
 
     return result[:top_match ]
+
+print("Embedding model:", EMBED_MODEL)
+print("Vector dimensions:", len(get_embedding("Hello world")))
